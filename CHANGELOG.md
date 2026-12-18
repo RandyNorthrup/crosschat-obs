@@ -4,6 +4,8 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-18
+
 ### Fixed
 
 - **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat-obs/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked on X's own page of a running livestream, as it was on 18 December 2026: its chat lines, viewer count, message box and End button (`tests/browser/x_page.cjs` runs the extension on that page in a real browser). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
@@ -393,7 +395,8 @@ First public release.
 - Overlays are served by the hub over `http://127.0.0.1`. OBS 33 blocks local-file overlays from reaching the hub.
 - Fonts are Windows' own: Segoe UI Variable and Cascadia Mono.
 
-[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.7.2...v1.8.0
