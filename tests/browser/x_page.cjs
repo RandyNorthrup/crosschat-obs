@@ -1,6 +1,6 @@
-// extension/x-chat.js on a real browser page built from tests/fixtures/x_studio_chat.html (no X, no network).
-// The chat card in that file is X Live Studio's own markup; the End button, its "are you sure?" box and the message
-// box here are stand-ins written the way x-chat.js looks for them.
+// extension/x-chat.js on a real browser page built from tests/fixtures/x_studio_chat.html (no X, no network): X Live
+// Studio's own markup of a running livestream, with three chat lines in it. What X's page does when a button is
+// pressed is played by STAND_IN below, as X did it on 18 December 2026.
 // Needs Playwright and Edge: set PLAYWRIGHT to Playwright's folder if it isn't installed here.
 //   node tests/browser/x_page.cjs
 const path = require('path');
@@ -19,26 +19,28 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
 
 // What the stand-in page does that X's does: add a chat row (X's markup), send what is typed, and end the livestream.
 const STAND_IN = () => {
-  const list = () => document.querySelector('[role="region"][aria-label="Live chat messages"]').firstElementChild;
+  const list = () => document.querySelector('[role="region"][aria-label="Live chat messages"]');
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   window.addRow = (name, handle, words) => {            // words: HTML
     const t = document.createElement('template');
-    t.innerHTML = '<div class="flex gap-2"><a href="https://x.com/' + handle + '" target="_blank" class="shrink-0"><span data-slot="avatar"><img alt="' + esc(name) + '"></span></a>' +
+    t.innerHTML = '<div class="flex flex-col px-5 py-2"><div class="flex gap-2"><a href="https://x.com/' + handle + '" target="_blank" class="shrink-0"><span data-slot="avatar"><img alt="' + esc(name) + '"></span></a>' +
       '<div class="flex min-w-0 flex-1 flex-col gap-0.5"><div class="flex min-w-0 items-center gap-1.5"><span class="truncate font-bold"><a href="https://x.com/' + handle + '" target="_blank">' + esc(name) + '</a></span>' +
-      '<span class="flex shrink-0 items-center gap-1"></span><span class="shrink-0">·</span><span class="shrink-0 text-xs whitespace-nowrap">now</span></div>' +
-      '<div class="text-sm wrap-break-word"><div class="whitespace-pre-wrap wrap-anywhere">' + words + '</div></div></div></div>';
+      '<span class="flex shrink-0 items-center gap-1"></span><span class="shrink-0">·</span><span class="shrink-0 text-xs whitespace-nowrap">now</span>' +
+      '<button type="button" aria-label="More actions" aria-haspopup="menu"><svg aria-hidden="true"></svg></button></div>' +
+      '<div class="text-sm wrap-break-word"><div class="whitespace-pre-wrap wrap-anywhere">' + words + '</div></div></div></div></div>';
     list().append(t.content.firstElementChild);
   };
-  const box = document.querySelector('input[aria-label="Message"]');
-  document.querySelector('button[aria-label="Send message"]').addEventListener('click', () => {
-    if (!box.value) return;
+  const box = document.querySelector('input[aria-label="Message"]'), send = document.querySelector('button[aria-label="Send message"]');
+  box.addEventListener('input', () => { send.disabled = !box.value; });       // X's Send button works only with words in the box
+  send.addEventListener('click', () => {
     window.addRow('Randy Northrup', 'RandyNorthrup', '<span>' + esc(box.value) + '</span>');
     box.value = '';
+    send.disabled = true;
   });
   document.querySelector('button[aria-label="End livestream"]').addEventListener('click', () => {
     const ask = document.createElement('div');
-    ask.setAttribute('role', 'alertdialog');
-    ask.innerHTML = '<p>End this livestream?</p><button>Cancel</button><button>End</button>';
+    ask.setAttribute('role', 'dialog');
+    ask.innerHTML = '<h2>End livestream?</h2><button>Cancel</button><button>End livestream</button>';
     ask.lastElementChild.addEventListener('click', () => { ask.remove(); document.querySelector('button[aria-label="End livestream"]').remove(); });
     document.body.append(ask);
   });
@@ -77,9 +79,13 @@ const takes = (extra) => ({ data: {}, answer(n) { return { reached: true, data: 
   live.page.on('pageerror', (e) => errs.push(e.message));
   await sleep(4500);
   const first = live.lines();
-  check("X's own chat markup: the line is passed on", first.some((l) => l.name === 'Randy Northrup' && l.handle === 'RandyNorthrup' && l.text === 'Gonna start this test stream in a minute.'), live.sent);
-  check('a lost answer is sent again with the same id, then no more', first.length === 2 && first[0].id === first[1].id, first);
-  check('the viewer count goes with it', first[0].viewers === '1200', first[0]);
+  check("X's own page: its three chat lines are passed on", JSON.stringify(live.said().slice(1)) === JSON.stringify(['RandyNorthrup: CrossChat test one',
+    'RandyNorthrup: hello @RandyNorthrup 🔥 see https://github.com/RandyNorthrup/crosschat-obs #test', 'RandyNorthrup: CrossChat test one']), live.said());
+  check('with the name of who wrote them', first.every((l) => l.name === 'Randy Northrup'), first.map((l) => l.name));
+  check('a lost answer is sent again with the same id, then no more', first.length === 4 && first[0].id === first[1].id, first);
+  check('the same words twice are two lines', first[3].id !== first[1].id, first);
+  check('the viewer count goes with it', first[0].viewers === '0', first[0]);
+  await live.page.evaluate(() => { [...document.querySelectorAll('span.sr-only')].find((s) => s.textContent === 'Concurrent viewers ').nextSibling.data = '1.2K'; });
 
   // more rows, as X builds them
   await live.page.evaluate(() => {
@@ -90,9 +96,10 @@ const takes = (extra) => ({ data: {}, answer(n) { return { reached: true, data: 
     addRow('Lena Park', 'lenap', '<span>hello from X</span>');
   });
   await sleep(4500);
-  check('each row is one line from its own sender, in order', JSON.stringify(live.said().slice(2)) === JSON.stringify([
+  check('each row is one line from its own sender, in order', JSON.stringify(live.said().slice(4)) === JSON.stringify([
     'lenap: hello from X', 'byte_bandit: @lenap welcome 🔥', 'lenap: two lines here', 'zoe_9: <script>alert(1)</script> & more', 'lenap: hello from X']), live.said());
   check('a name is passed on as written', live.lines().some((l) => l.name === 'Zoë <b>'), live.lines().map((l) => l.name));
+  check('1.2K viewers are 1200', live.lines().slice(-1)[0].viewers === '1200', live.lines().slice(-1)[0]);
   const twice = live.lines().filter((l) => l.handle === 'lenap' && l.text === 'hello from X');
   check('the same words twice from one person are two lines', twice.length === 2 && twice[0].id !== twice[1].id, twice);
   const before = live.lines().length;

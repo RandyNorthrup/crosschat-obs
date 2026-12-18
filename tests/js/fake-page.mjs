@@ -134,7 +134,7 @@ function makeDocument(html) {
     if (raw) continue;
     const top = stack[stack.length - 1];
     if (close) { if (stack.length > 1 && stack[stack.length - 1].localName === close.toLowerCase()) stack.pop(); continue; }
-    if (text !== undefined) { if (text.trim()) top.push(new Text(text)); continue; }
+    if (text !== undefined) { if (text.trim() || !text.includes('\n')) top.push(new Text(text)); continue; }   // "<b>a</b> <b>b</b>" keeps its space; the line breaks of the file's layout go
     if (!open || open.toLowerCase() === 'html') continue;
     const el = new Element(open, doc);
     for (const [, k, dq, sq, plain] of (attrs || '').matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?/g)) {
