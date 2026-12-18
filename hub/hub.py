@@ -65,7 +65,7 @@ elif LINUX:
 else:
     from ctypes import wintypes
 
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 # CrossChat's public Twitch app (Client ID only: public apps have no secret). "twitch_client_id" in config.json overrides it.
 TWITCH_CLIENT_ID = "gg5cmjfvr1l09niyes19ccclashuth"  # gitleaks:allow (a public client ID, not a secret)
 # CrossChat's Kick app. Kick requires the app's secret even with PKCE, so it ships here and is not confidential: Kick
@@ -328,10 +328,9 @@ def status_event():
 def set_status(platform, value):
     if status.get(platform) != value:
         h = health.setdefault(platform, {"since": 0, "last": 0, "reconnects": 0})
-        if value == "on":
-            h["since"] = int(time.time() * 1000)
-        elif value == "retry":
-            h["since"] = 0
+        # "since" is when a chat that is on came on: one that is off, waiting or reconnecting has been connected for no time
+        h["since"] = int(time.time() * 1000) if value == "on" else 0
+        if value == "retry":
             h["reconnects"] += 1
         status[platform] = value
         log.info("%s chat: %s", platform, value)

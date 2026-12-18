@@ -22,15 +22,18 @@ function matchesOne(el, part) {
   for (const [, kind, name] of own.replace(/\[[^\]]*\]/g, '').matchAll(/([#.])([\w-]+)/g)) {
     if (kind === '#' ? el.id !== name : !el.classes.has(name)) return false;
   }
-  for (const [, name, wanted] of own.matchAll(/\[([\w-]+)(?:="?([^"\]]*)"?)?\]/g)) {
+  for (const [, name, how, wanted] of own.matchAll(/\[([\w-]+)(?:([\^$*]?)="?([^"\]]*)"?)?\]/g)) {
     const got = el.getAttribute(name);
-    if (got == null || (wanted !== undefined && got !== wanted)) return false;
+    if (got == null) return false;
+    if (wanted === undefined) continue;
+    const fits = { '': got === wanted, '^': got.startsWith(wanted), '$': got.endsWith(wanted), '*': got.includes(wanted) }[how];
+    if (!fits) return false;
   }
   return true;
 }
 function matches(el, selector) {
   return selector.split(',').some((one) => {
-    const parts = one.trim().split(/\s+/);
+    const parts = one.trim().match(/(?:\[[^\]]*\]|[^\s[])+/g) || [];   // a space inside [aria-label="two words"] is no break
     if (!matchesOne(el, parts[parts.length - 1])) return false;
     let up = el.parentNode;
     for (let i = parts.length - 2; i >= 0; i--) {
@@ -57,6 +60,8 @@ class Element {
   get className() { return [...this.classes].join(' '); }
   set className(v) { this.classes = new Set(String(v).split(/\s+/).filter(Boolean)); }
   get children() { return this.childNodes.filter((n) => n instanceof Element); }
+  get parentElement() { return this.parentNode instanceof Element ? this.parentNode : null; }
+  get nextElementSibling() { const all = this.parentNode ? this.parentNode.children : []; return all[all.indexOf(this) + 1] || null; }
   get options() { return this.children.filter((n) => n.localName === 'option'); }
   get firstChild() { return this.childNodes[0] || null; }
   get lastChild() { return this.childNodes[this.childNodes.length - 1] || null; }
@@ -129,7 +134,7 @@ function makeDocument(html) {
     if (raw) continue;
     const top = stack[stack.length - 1];
     if (close) { if (stack.length > 1 && stack[stack.length - 1].localName === close.toLowerCase()) stack.pop(); continue; }
-    if (text !== undefined) { if (text.trim()) top.push(new Text(text)); continue; }
+    if (text !== undefined) { if (text.trim() || !text.includes('\n')) top.push(new Text(text)); continue; }   // "<b>a</b> <b>b</b>" keeps its space; the line breaks of the file's layout go
     if (!open || open.toLowerCase() === 'html') continue;
     const el = new Element(open, doc);
     for (const [, k, dq, sq, plain] of (attrs || '').matchAll(/([\w:-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?/g)) {
