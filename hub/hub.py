@@ -328,10 +328,9 @@ def status_event():
 def set_status(platform, value):
     if status.get(platform) != value:
         h = health.setdefault(platform, {"since": 0, "last": 0, "reconnects": 0})
-        if value == "on":
-            h["since"] = int(time.time() * 1000)
-        elif value == "retry":
-            h["since"] = 0
+        # "since" is when a chat that is on came on: one that is off, waiting or reconnecting has been connected for no time
+        h["since"] = int(time.time() * 1000) if value == "on" else 0
+        if value == "retry":
             h["reconnects"] += 1
         status[platform] = value
         log.info("%s chat: %s", platform, value)

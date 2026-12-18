@@ -9,7 +9,7 @@
   const text = (el) => clean(el.innerText || el.textContent);
   const endButton = () => document.querySelector('button[aria-label="End livestream"]');
   const live = () => /^\/live\/\w/.test(location.pathname) && !!endButton();       // that button exists only while live
-  const told = new WeakSet();                 // chat lines already passed on
+  const told = new WeakSet();                 // chat lines already passed on (the name link of each)
   let wasLive = false, busy = false, ending = false;
 
   // The number X shows next to "Concurrent viewers" (it writes big ones as 1.2K), or '' when it shows none.
@@ -29,17 +29,63 @@
     return '';
   }
 
+  const PROFILE = 'a[href^="https://x.com/"]';
+  const handleOf = (a) => (/^https:\/\/x\.com\/(\w+)/.exec(a.getAttribute('href') || '') || [])[1] || '';
+  // What an element says, with a picture's name in place of the picture (an emoji drawn as an image). A button or an
+  // icon says nothing: what is written in one (a menu's name for screen readers, say) is never part of a message.
+  const words = (n) => (n.nodeType === 3 ? n.textContent : n.nodeType !== 1 || /^(button|svg)$/i.test(n.localName) ? ''
+    : n.localName === 'img' ? n.getAttribute('alt') || '' : [...n.childNodes].map(words).join(''));
+
+  // What is written after the line with the sender's name: going down from the row towards the name, the first step
+  // with something written after it. (The name's own line, with its dot and time, is further down: a row with a
+  // message never gets there.)
+  function said(row, who) {
+    for (let el = row; el && el !== who;) {
+      const at = [...el.children].findIndex((c) => c.contains(who));
+      const rest = clean([...el.children].slice(at + 1).map(words).join(' '));
+      if (rest) return rest;
+      el = el.children[at];
+    }
+    return '';
+  }
+
+  // One chat line per row: in a row, the first profile link with words in it is the sender's name (the link before it
+  // is their picture).
+  function linesOf(rows) {
+    const out = [];
+    for (const row of rows) {
+      const who = [...row.querySelectorAll(PROFILE)].find((a) => handleOf(a) && text(a));
+      const line = who && said(row, who);
+      if (line) out.push({ who, name: text(who), handle: handleOf(who), text: line });
+    }
+    return out;
+  }
+
+  // The chat lines on the page, oldest first. X has changed what a line is made of (its words were a <p>, and are
+  // <div>s since late 2026), so a line is found by where things sit, not by tag or class name: the rows are the
+  // children of the smallest element that holds every profile link of the chat. With one line in the chat that
+  // element is the row itself, or the name alone, so those are tried next.
+  function chatLines(region) {
+    const links = [...region.querySelectorAll(PROFILE)];
+    let list = links[0];
+    while (list && list !== region && !links.every((a) => list.contains(a))) list = list.parentElement;
+    if (!list) return [];
+    for (const rows of [[...list.children], [list], [region]]) {
+      const found = linesOf(rows);
+      if (found.length) return found;
+    }
+    return [];
+  }
+
   // Chat lines not passed on yet. X gives them no ids, so one is made from who said what and which time
   // they said it; the hub uses it to skip lines it already has (after a reload of this page, say).
   function fresh() {
     const region = document.querySelector('[role="region"][aria-label="Live chat messages"]');
     const out = [], times = {};
-    for (const p of region ? region.querySelectorAll('p') : []) {
-      const who = p.parentElement && p.parentElement.querySelector('a[href^="https://x.com/"]');
-      if (!who || !text(p)) continue;
-      const handle = who.getAttribute('href').split('/').pop(), key = handle + '\n' + text(p);
+    for (const line of region ? chatLines(region) : []) {
+      const key = line.handle + '\n' + line.text;
       times[key] = (times[key] || 0) + 1;
-      if (!told.has(p)) out.push({ p, name: text(who), handle, text: text(p), id: hash(key) + 'n' + times[key] });
+      if (!told.has(line.who)) out.push({ ...line, id: hash(key) + 'n' + times[key] });
     }
     return out;
   }
@@ -59,7 +105,7 @@
       for (const line of lines) {
         answer = await ask('feed', { ...now, name: line.name, handle: line.handle, text: line.text, id: line.id });
         if (!answer || !answer.reached) break;      // the hub is not running: these lines are tried again
-        told.add(line.p);
+        told.add(line.who);
       }
       if (answer && answer.reached && answer.data.end && !ending) end();
     } finally {

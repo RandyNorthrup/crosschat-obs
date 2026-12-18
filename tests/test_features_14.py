@@ -150,6 +150,13 @@ def test_first_time_chatters_and_health(fresh):
     hub.set_status("twitch", "retry")
     hub.set_status("twitch", "on")
     assert hub.health["twitch"]["reconnects"] == 1 and "health" in hub.status_event()
+    # "connected for 23 m" is only said of a chat that is on: one that went off or waits for the stream is not connected
+    for gone in ("off", "waiting", "retry"):
+        hub.set_status("twitch", "on")
+        assert hub.health["twitch"]["since"] > 0
+        hub.set_status("twitch", gone)
+        assert hub.health["twitch"]["since"] == 0
+    assert hub.health["twitch"]["reconnects"] == 2 and hub.health["twitch"]["last"] > 0
 
 
 # ---- reading chat aloud ----------------------------------------------------------------------------------------

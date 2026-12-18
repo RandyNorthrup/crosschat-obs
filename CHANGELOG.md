@@ -4,6 +4,11 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **X chat shows up again.** X changed how its Live Studio page builds a chat line, and the extension read none of them: X said "connected" in **Settings → Connections** and stayed at "no messages yet" ([#4](https://github.com/RandyNorthrup/crosschat-obs/issues/4)). The extension now finds a line by where the name and the words sit, not by what X builds them from, so a change like this one no longer stops it. An emoji that X draws as a picture is kept too. Checked against the chat on X's page as it was on 18 December 2026, in a real browser (`tests/browser/x_page.cjs`). The fix is in the extension: the Chrome Web Store updates it by itself, and with **Load unpacked**, reload it in `chrome://extensions`.
+- **Settings → Connections** no longer says "connected 23 m" beside a chat that has gone off or is waiting for the stream (a TikTok page that was closed, say): only a chat that is on is connected.
+
 ## [1.9.1] - 2026-11-11
 
 ### Changed
