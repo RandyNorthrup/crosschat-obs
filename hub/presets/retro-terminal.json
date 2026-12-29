@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "label": "Retro Terminal",
+  "font": {
+    "family": "\"Cascadia Mono\", Consolas, monospace",
+    "google": "",
+    "size": 18,
+    "weight": 400,
+    "nameWeight": 700,
+    "lineHeight": 1.35
+  },
+  "colors": {
+    "text": "#d8f5dc",
+    "name": "platform",
+    "nameColor": "#e3a57b",
+    "background": "#0b1410",
+    "backgroundOpacity": 0.92,
+    "accent": "#e8a849",
+    "outline": "#000000",
+    "outlineWidth": 0,
+    "shadow": 0.25,
+    "twitch": "#c49bff",
+    "youtube": "#ff8585",
+    "kick": "#6ef78c",
+    "x": "#e2ebe4",
+    "tiktok": "#ff85a1",
+    "facebook": "#7eb8ff",
+    "instagram": "#ff85c8",
+    "rumble": "#a8e063"
+  },
+  "message": {
+    "layout": "card",
+    "radius": 4,
+    "padding": 11,
+    "gap": 6,
+    "accentBar": true,
+    "accentWidth": 3,
+    "platform": "text",
+    "badges": true,
+    "emoteSize": 26,
+    "timestamps": true,
+    "firstHighlight": true
+  },
+  "chat": {
+    "direction": "bottom",
+    "align": "left",
+    "max": 9,
+    "seconds": 120,
+    "animationIn": "fade",
+    "animationOut": "fade",
+    "platforms": "all",
+    "events": true,
+    "delay": 0
+  },
+  "featured": {
+    "layout": "card",
+    "scale": 1.45,
+    "platform": true,
+    "seconds": 0,
+    "animation": "fade"
+  },
+  "viewers": {
+    "layout": "row",
+    "perPlatform": true,
+    "label": "watching",
+    "icon": true
+  },
+  "alerts": {
+    "seconds": 7,
+    "animation": "fade",
+    "sound": true,
+    "volume": 0.35,
+    "showText": true,
+    "types": {
+      "sub": true,
+      "resub": true,
+      "gift": true,
+      "raid": true,
+      "cheer": true,
+      "member": true,
+      "superchat": true,
+      "sticker": true,
+      "rant": true,
+      "follow": true,
+      "share": true,
+      "like": false,
+      "join": false,
+      "other": true
+    },
+    "labels": {
+      "sub": "{name} just subscribed!",
+      "resub": "{name} resubscribed for {amount} months!",
+      "gift": "{name} gifted {amount}!",
+      "raid": "{name} is raiding with {amount} viewers!",
+      "cheer": "{name} cheered {amount}!",
+      "member": "{name} became a member!",
+      "superchat": "{name} sent a Super Chat: {amount}",
+      "sticker": "{name} sent a Super Sticker: {amount}",
+      "rant": "{name} sent a Rant: {amount}",
+      "follow": "{name} followed!",
+      "share": "{name} shared the LIVE!",
+      "like": "{name} liked the LIVE ×{amount}",
+      "join": "{name} joined",
+      "other": "{text}"
+    }
+  },
+  "logos": {
+    "all": "",
+    "twitch": "",
+    "youtube": "",
+    "kick": "",
+    "x": "",
+    "tiktok": "",
+    "facebook": "",
+    "instagram": "",
+    "rumble": ""
+  },
+  "names": {
+    "all": "",
+    "twitch": "",
+    "youtube": "",
+    "kick": "",
+    "x": "",
+    "tiktok": "",
+    "facebook": "",
+    "instagram": "",
+    "rumble": ""
+  },
+  "css": ".cc-msg, .cc-featured, .cc-alert, .cc-vp, .cc-total {\n  border: 1px solid color-mix(in srgb, var(--cc-text) 20%, transparent);\n}\n"
+}

@@ -153,7 +153,7 @@ test('css variables cover every platform and switch', () => {
 
 test('every built-in preset is valid', () => {
   const files = readdirSync(presetDir).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, 8);
+  assert.equal(files.length, 9);
   for (const f of files) {
     const raw = JSON.parse(readFileSync(path.join(presetDir, f), 'utf8'));
     assert.deepEqual(T.problems(raw), [], f);
@@ -163,6 +163,28 @@ test('every built-in preset is valid', () => {
     assert.ok(T.validName(f.slice(0, -5)), f + ' has a usable file name');
     assert.ok(T.contrast(t.colors.text, t.colors.background) >= 4.5 || t.colors.backgroundOpacity < 0.35, f + ' text contrast');
     assert.ok(Object.keys(T.cssVars(t)).length > 25, f);
+  }
+});
+
+test('retro-terminal preset meets identity and composited contrast requirements', () => {
+  const raw = JSON.parse(readFileSync(path.join(presetDir, 'retro-terminal.json'), 'utf8'));
+  const t = T.merge(raw);
+  assert.equal(t.label, 'Retro Terminal');
+  assert.equal(t.font.google, '');
+  assert.match(t.font.family, /monospace/i);
+  assert.ok(t.colors.backgroundOpacity >= 0.85);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const composite = (fg, bg, a) => {
+    const f = rgb(fg), b = rgb(bg);
+    return '#' + f.map((v, i) => Math.round(a * v + (1 - a) * b[i]).toString(16).padStart(2, '0')).join('');
+  };
+  for (const streamBg of ['#000000', '#ffffff']) {
+    const eff = composite(t.colors.background, streamBg, t.colors.backgroundOpacity);
+    assert.ok(T.contrast(t.colors.text, eff) >= 4.5, `text contrast on ${streamBg}`);
+    assert.ok(T.contrast(t.colors.accent, eff) >= 4.5, `accent contrast on ${streamBg}`);
+    for (const p of T.PLATFORMS) {
+      assert.ok(T.contrast(t.colors[p], eff) >= 4.5, `${p} name contrast on ${streamBg}`);
+    }
   }
 });
 

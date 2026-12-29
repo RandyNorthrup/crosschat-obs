@@ -4,6 +4,10 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- **Retro Terminal** built-in theme: deep forest-charcoal cards, pale phosphor text, muted amber accents, timestamps, and a system monospace font stack.
+
 ## [1.10.0] - 2026-12-27
 
 A security release: please update. It closes what a second look found after 1.9.3, and makes CrossChat easier to read, to update and to check.

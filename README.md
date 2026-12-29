@@ -41,7 +41,7 @@ It runs on your own computer: no account, no CrossChat server, no telemetry.
 
 **On your stream**
 - Four widgets for any app that can show a web page: **chat feed**, **featured message**, **viewer counter** and **alerts**.
-- A **Theme Studio** with eight looks to start from, and control over fonts, colors, layout, animation, logos and CSS. A different theme per scene if you like.
+- A **Theme Studio** with nine looks to start from, and control over fonts, colors, layout, animation, logos and CSS. A different theme per scene if you like.
 
 **And**
 - **[Phone or second PC](docs/COMPANION.md):** pair it with a QR code to read, answer and moderate from there, at home or away through Tailscale.

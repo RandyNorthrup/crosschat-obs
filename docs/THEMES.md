@@ -23,7 +23,7 @@ Open **http://127.0.0.1:4466/studio** in your browser while CrossChat is running
 
 ![Theme Studio](../assets/screenshots/studio.png)
 
-1. **Pick a theme** on the left. The eight built-in themes can't be changed in place: edit one and press **Save as copy…** to keep your version.
+1. **Pick a theme** on the left. The nine built-in themes can't be changed in place: edit one and press **Save as copy…** to keep your version.
 2. **Change anything** in the middle column. The preview on the right updates as you go. It shows made-up chat on all four widgets.
 3. **Check it over your scene**: under *Behind the widgets*, choose the dark game scene, a light desktop, a transparency checkerboard, green screen, or **Your own picture…** (a screenshot of your game, say). The picture stays in your browser and is never uploaded. *Show* switches between the whole 1920 × 1080 stream and one widget at full size.
 4. **Save**. Every OBS source using that theme updates within a second; there is no need to refresh the source.
@@ -54,6 +54,7 @@ Leaving the page with unsaved changes asks first.
 | ![](../assets/themes/neon.png) | Neon | `neon` | Dark cards outlined and glowing in each platform's color, Bahnschrift. |
 | ![](../assets/themes/paper.png) | Paper | `paper` | Light cards with dark text. |
 | ![](../assets/themes/contrast.png) | High contrast | `contrast` | Large text, black and yellow, text tags; chat appears without animation. |
+| ![](../assets/themes/retro-terminal.png) | Retro Terminal | `retro-terminal` | Deep forest-charcoal cards, pale phosphor text, amber accents, monospace font. |
 
 Glass blurs only what is inside the browser source. OBS does not show a browser source what lies beneath it in the scene, so on stream the cards look tinted rather than blurred.
 
