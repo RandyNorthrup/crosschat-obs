@@ -4,6 +4,10 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-29
+
+A theme expansion release: 58 new built-in themes (66 total), live search and filtering in the Theme Studio, and optional theme author attribution.
+
 ### Added
 
 - **Theme Studio search and filters:** search themes by name, style tag or author, and filter by **All**, **Dark**, **Light** or **Mine**.
@@ -468,7 +472,8 @@ First public release.
 - Overlays are served by the hub over `http://127.0.0.1`. OBS 33 blocks local-file overlays from reaching the hub.
 - Fonts are Windows' own: Segoe UI Variable and Cascadia Mono.
 
-[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/RandyNorthrup/crosschat-obs/compare/v1.9.1...v1.9.2
