@@ -36,6 +36,22 @@ def test_the_demos_platforms_are_exactly_the_hubs_platforms():
     assert all(hub.DEMO_PEOPLE.values())
 
 
+def test_settings_test_chat_sends_one_marked_sample_for_every_platform(home, monkeypatch):
+    home({}, "--demo")
+
+    async def sleep(seconds):
+        await real_sleep(0)
+    monkeypatch.setattr(hub.asyncio, "sleep", sleep)
+    queue = asyncio.Queue()
+    hub.clients.add(queue)
+    asyncio.run(hub.test_event("chat"))
+    samples = [queue.get_nowait() for _ in range(queue.qsize())]
+    messages = [m for m in samples if m["type"] == "msg"]
+    assert len(messages) == len(hub.NAMES)
+    assert {m["p"] for m in messages} == set(hub.NAMES)
+    assert all(m["kind"] == "chat" and m["test"] is True and m["name"] and m["text"] for m in messages)
+
+
 def test_every_platform_is_live_and_counted_in_the_demo(demo_rounds):
     demo_rounds(1)
     assert set(hub.status) == set(hub.NAMES) and set(hub.status.values()) == {"on"}

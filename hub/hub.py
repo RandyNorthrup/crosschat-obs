@@ -2078,7 +2078,9 @@ def feature(mid):
 
 SAMPLES: dict[str, list[tuple]] = {
     "chat": [("twitch", "pixel_pirate", "this overlay looks great", "#ff7f50"), ("youtube", "Maya Chen", "hello from Lisbon!", ""),
-             ("kick", "turbo_kat", "W stream", "#53fc18"), ("x", "Dev Daily", "one chat for every platform, nice", "")],
+             ("kick", "turbo_kat", "W stream", "#53fc18"), ("x", "Dev Daily", "one chat for every platform, nice", ""),
+             ("tiktok", "sunny.daze", "first time catching this live!", ""), ("facebook", "Tom Okafor", "great to see you live", ""),
+             ("instagram", "noor.studio", "love the new layout", ""), ("rumble", "mapleleaf_mo", "watching from the chat", "")],
     # (platform, name, what they said, the platform's own sentence, alert, amount)
     "alert": [("twitch", "nightowl_42", "half a year already!", "nightowl_42 subscribed for 6 months!", "resub", "6"),
               ("youtube", "Sam Ortiz", "Keep it up!", "Super Chat $5.00", "superchat", "$5.00"),

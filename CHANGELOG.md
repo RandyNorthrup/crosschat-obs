@@ -4,6 +4,10 @@ All notable changes to CrossChat are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- Test chat now includes sample messages for TikTok, Facebook, Instagram and Rumble, so every platform can be checked before going live.
+
 ## [1.11.0] - 2026-12-29
 
 A theme expansion release: 58 new built-in themes (66 total), live search and filtering in the Theme Studio, and optional theme author attribution.
